@@ -1,0 +1,11 @@
+# docker compose up   then open http://localhost:8765 and open the folder /work
+services:
+  blast-radius:
+    build: .
+    ports:
+      - "127.0.0.1:8765:8765"     # only reachable from this computer
+    volumes:
+      - ${CODE_DIR:-.}:/work       # the code to analyse: CODE_DIR=/path/to/project docker compose up
+      - blast-data:/data           # projects and history
+volumes:
+  blast-data:

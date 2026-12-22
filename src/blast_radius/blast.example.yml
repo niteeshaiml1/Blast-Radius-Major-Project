@@ -1,0 +1,54 @@
+# Blast Radius settings. Every key is optional; delete what you do not need.
+# Docs: docs/configuration.md
+
+# Files or folders to skip (same style as .gitignore). .gitignore and .blastignore are read too.
+ignore:
+  - "migrations/**"
+  - "**/*.generated.ts"
+
+# A file or function whose path/name contains one of these words is "critical":
+# changing it raises the risk level.
+critical_patterns: [auth, permission, security, payment, billing, login, password, token, crypto, secret]
+
+# Risk levels: score 0-100 compared with these limits.
+thresholds: {moderate: 20, high: 40, critical: 60}
+
+# How much each indicator counts (0 turns it off). See docs/risk-score.md.
+weights:
+  direct_ratio: 2.0
+  transitive_ratio: 3.0
+  fan_in: 2.0
+  fan_out: 0.5
+  depth: 1.0
+  centrality: 1.0
+  cycle: 1.5
+  symbol_ratio: 3.0
+  criticality: 3.0
+  broken_refs: 4.0
+  untested: 1.5
+  churn: 1.0
+
+# Which files are tests (used for "tests to run" and the "untested" indicator).
+test_patterns: ["test_*.py", "*_test.py", "tests/**", "*.test.*", "*.spec.*", "*_test.go", "*Test.java"]
+
+# Architecture rules: a dependency from `from` to `to` is reported as a violation.
+rules:
+  # - name: UI code must not talk to the database directly
+  #   from: "src/ui/**"
+  #   to: "src/db/**"
+
+# Links static analysis cannot see (plugins, reflection, string imports).
+manual_edges:
+  # - {from: "app/plugins/loader.py", to: "app/plugins/payments.py", reason: "loaded by name"}
+
+# CI gate for `blast diff` when --fail-on is not given: low | moderate | high | critical | none
+fail_on: critical
+
+# Plain-language explanations. The built-in one is free and offline.
+# provider: none | ollama (free, local) | openai (any OpenAI-compatible server) | anthropic
+ai:
+  provider: none
+  model: ""          # model name; required for openai and anthropic (llama3.2 is the ollama default)
+  base_url: ""       # e.g. http://localhost:11434 for ollama
+  api_key_env: ""    # name of the environment variable that holds the key (never put the key here)
+  send_code: false   # only facts (names, counts) are sent; source code never is

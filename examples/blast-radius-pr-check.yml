@@ -1,0 +1,63 @@
+# Blast Radius pull-request check (free on GitHub Actions for public repos and within the free minutes for private ones).
+# Copy this file to .github/workflows/blast-radius.yml in the repository you want checked.
+#
+# On every pull request it:
+#   1. works out what the change could break,
+#   2. posts (or updates) one comment on the pull request with the risk score and the explanation,
+#   3. uploads a SARIF file so risky spots show up in the "Files changed" tab,
+#   4. fails the check if the risk is at or above `fail_on` in blast.yml (default: critical).
+name: Blast Radius
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write     # to post the comment
+  security-events: write   # to upload SARIF (code scanning is free for public repos)
+
+jobs:
+  blast-radius:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0     # full history, so we can compare with the base branch and read churn
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Until Blast Radius is on PyPI, install it from its repository (change the URL to yours).
+      - run: pip install "blast-radius @ git+https://github.com/PremTheja/blast-radius.git"
+
+      - name: Work out the blast radius
+        id: blast
+        run: |
+          set +e
+          blast diff . --base "origin/${{ github.base_ref }}" --format md --no-ai -o blast-report.md
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          blast diff . --base "origin/${{ github.base_ref }}" --format sarif --fail-on none --no-ai -o blast.sarif
+          exit 0
+
+      - name: Comment on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { echo "<!-- blast-radius -->"; cat blast-report.md; } > comment.md
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file comment.md --edit-last \
+            || gh pr comment "${{ github.event.pull_request.number }}" --body-file comment.md
+
+      - name: Upload SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: blast.sarif
+          category: blast-radius
+        continue-on-error: true   # code scanning is not available on free private repos
+
+      - name: Fail if the risk is too high
+        if: steps.blast.outputs.code == '1'
+        run: |
+          echo "Blast Radius: risk is at or above the fail_on level in blast.yml. See the comment on the pull request."
+          exit 1

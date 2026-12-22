@@ -1,0 +1,21 @@
+#!/bin/sh
+# Blast Radius pre-push hook.
+# Easiest way to install:   blast hook install --fail-on critical
+# Or copy this file to .git/hooks/pre-push and make it executable (chmod +x).
+#
+# Before each `git push` it checks everything changed since main/master.
+# If the risk is Critical (change FAIL_ON below), the push stops and tells you why.
+# To push anyway: git push --no-verify
+
+FAIL_ON=critical
+
+blast diff . --format md --fail-on "$FAIL_ON" --no-ai > /tmp/blast-radius-pre-push.md 2>&1
+status=$?
+if [ $status -eq 1 ]; then
+  head -n 20 /tmp/blast-radius-pre-push.md >&2
+  echo "" >&2
+  echo "Blast Radius: this push is $FAIL_ON risk or above. Full report: /tmp/blast-radius-pre-push.md" >&2
+  echo "Push anyway with: git push --no-verify" >&2
+  exit 1
+fi
+exit 0

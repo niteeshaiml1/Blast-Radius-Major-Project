@@ -1,0 +1,4 @@
+{
+  // path aliases are resolved by Blast Radius
+  "compilerOptions": { "baseUrl": ".", "paths": { "@lib/*": ["src/lib/*"], "@/*": ["src/*"] }, "strict": true }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "blast-radius",
+  "displayName": "Blast Radius",
+  "description": "Shows how risky your last save was, using the local Blast Radius app.",
+  "version": "1.0.0",
+  "publisher": "project-cherry",
+  "license": "MIT",
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Linters", "Visualization"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "blastRadius.openDashboard", "title": "Blast Radius: Open dashboard" },
+      { "command": "blastRadius.whatIfFile", "title": "Blast Radius: What breaks if I change this file?" },
+      { "command": "blastRadius.whatIfFunction", "title": "Blast Radius: What breaks if I change this function?" }
+    ],
+    "menus": {
+      "editor/context": [
+        { "command": "blastRadius.whatIfFunction", "group": "navigation@90" }
+      ]
+    },
+    "configuration": {
+      "title": "Blast Radius",
+      "properties": {
+        "blastRadius.serverUrl": { "type": "string", "default": "http://127.0.0.1:8765", "description": "Where `blast serve` is running." }
+      }
+    }
+  },
+  "scripts": { "compile": "tsc -p .", "watch": "tsc -w -p .", "package": "npx @vscode/vsce package" },
+  "devDependencies": { "@types/vscode": "^1.90.0", "@types/node": "^20.0.0", "typescript": "^5.6.0" }
+}

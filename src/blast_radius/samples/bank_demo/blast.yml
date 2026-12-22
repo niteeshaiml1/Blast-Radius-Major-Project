@@ -1,0 +1,23 @@
+# Business view for the demo project: these are the names shown in the dashboard.
+# The grouping is presentation only -- it never changes the blast-radius or the risk score.
+domains:
+  Customer Accounts:
+    - "bank/models/**"
+    - "bank/services/balance.py"
+    - "bank/services/transfers.py"
+  Loans:
+    - "bank/services/loans.py"
+  Finance & Security:
+    - "bank/security/**"
+  Administration:
+    - "bank/admin.py"
+    - "bank/api.py"
+  Reporting:
+    - "bank/services/reports.py"
+  Shared:
+    - "bank/utils.py"
+    - "bank/config.py"
+    - "bank/__init__.py"
+    - "bank/services/__init__.py"
+    - "bank/models/__init__.py"
+    - "bank/security/__init__.py"
